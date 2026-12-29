@@ -9,7 +9,7 @@
 <link rel="icon" href="gorsel/simge-64.png"><link rel="apple-touch-icon" href="gorsel/simge-180.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Casa Gusto"><meta property="og:title" content="Casa Gusto Balçova: Pizza, pasta ve bowl"><meta property="og:description" content="Her tabakta ayrı bir İtalya esintisi."><meta property="og:url" content="https://serincodess.github.io/casa-gusto-sunum/"><meta property="og:image" content="https://serincodess.github.io/casa-gusto-sunum/gorsel/paylas.jpg">
 <link rel="preload" href="font/bodoni-tr.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="font/jost-tr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="stil.css?v=4">
 </head><body>
 <a class="atla" href="#menu">Menüye geç</a>
 <header class="ust" id="ust"><div>
@@ -31,11 +31,24 @@
    <div class="bilgi" aria-live="polite"><div class="ad"><h2 id="pad"></h2><p id="pfi"></p></div>
    <p id="pic" class="pic"></p><p id="pal" class="pal"></p></div>
    <div class="adlar" id="adlar" role="group" aria-label="Pizza seç"></div>
+   <button type="button" class="cevir" id="cevir"><svg data-s="zar"></svg>Kararsızım, çevir gelsin</button>
    <p class="ipucu" id="ipucu">Pizzayı sürükleyip döndürebilirsiniz. Görsel temsilidir.</p>
   </div>
  </div>
  <div class="dur" id="pizzalar"></div>
 </section>
+
+<main id="menu">
+ <div class="ic mbas"><h2>Menü</h2><div class="arclar"><button type="button" class="yuv" id="araAc" aria-expanded="false" aria-controls="araKutu"><svg data-s="ara"></svg><span class="giz">Menüde ara</span></button><button type="button" class="cer" id="alAc">Alerjenim var</button></div></div>
+ <div class="ic" id="araKutu" hidden><search><label class="giz" for="ara">Menüde ara</label><div class="arak"><svg data-s="ara"></svg><input id="ara" type="search" placeholder="Yemek veya malzeme" autocomplete="off" enterkeyhint="search"><button type="button" id="sil" aria-label="Aramayı kapat"><svg data-s="x"></svg></button></div></search></div>
+ <div class="arac" id="arac"><div class="ic"><div id="kat" role="tablist" aria-label="Menü kategorileri"></div></div></div>
+ <div class="ic govde">
+  <p id="sonuc" role="status"></p>
+  <noscript><p>Menüyü görmek için tarayıcınızda JavaScript açık olmalı. Bilgi için: 0553 337 56 76</p></noscript>
+  <div id="liste" role="tabpanel"></div>
+  <p class="guven">Mutfakta çapraz temas ihtimali vardır. Alerjiniz varsa sipariş vermeden önce ekibimize söyleyin. Kalori değerleri yaklaşıktır.</p>
+ </div>
+</main>
 
 <section class="bowl" id="bowl" aria-labelledby="bwb">
  <div class="foto"><div id="foto"><picture><source media="(max-width:899px)" srcset="gorsel/bowl-820.webp"><img decoding="async" src="gorsel/bowl.webp" width="1370" height="1773" loading="lazy" alt="Taş kâsede soslu tavuk, brokoli, pancar turşusu, domates ve üç çeşit meze"></picture></div></div>
@@ -44,23 +57,10 @@
   <p class="gir">Boyunu seçin, tavuğunuzu, mezelerinizi ve garnitürlerinizi ekleyin. Sipariş verirken bu ekranı gösterebilirsiniz.</p>
   <div class="boylar" id="boylar" role="group" aria-label="Bowl boyu"></div>
   <div class="tabak"><svg id="kase" viewBox="-110 -110 220 220" role="img" aria-label="Seçtiğiniz bowl’un üstten çizimi"></svg>
-   <div class="ozet"><h3 id="oad"></h3><p id="oic" aria-live="polite"></p><p id="oal" class="kuc"></p><div class="dug"><button type="button" class="dolu" id="karisik">Benim için seç</button><button type="button" class="cer" id="kopya">Seçimi kopyala</button></div></div></div>
+   <div class="ozet"><h3 id="oad"></h3><p id="oic" aria-live="polite"></p><p id="oal" class="kuc"></p><div class="dug"><button type="button" class="dolu" id="karisik">Benim için seç</button><button type="button" class="cer" id="bekle">Masama ekle</button></div></div></div>
   <div id="secim"></div>
  </div>
 </section>
-
-<main id="menu">
- <div class="ic mbas"><h2>Menü</h2><button type="button" class="cer" data-rehber>Alerjen rehberi</button></div>
- <div class="arac" id="arac"><div class="ic"><nav id="kat" aria-label="Menü kategorileri"></nav></div></div>
- <div class="ic">
-  <div class="suz"><search><label for="ara">Menüde ara</label><div><svg data-s="ara"></svg><input id="ara" type="search" placeholder="Yemek veya malzeme" autocomplete="off"><button type="button" id="sil" aria-label="Aramayı temizle" hidden><svg data-s="x"></svg></button></div></search>
-  <div role="group" aria-labelledby="alb"><p id="alb">Alerjeninizi işaretleyin, içeren ürünler soluklaşsın</p><div class="cip" id="alcip"></div></div></div>
-  <p id="sonuc" role="status"></p>
-  <noscript><p>Menüyü görmek için tarayıcınızda JavaScript açık olmalı. Bilgi için: 0553 337 56 76</p></noscript>
-  <div id="liste"></div>
-  <p class="guven">Mutfakta çapraz temas ihtimali vardır. Alerjiniz varsa sipariş vermeden önce ekibimize söyleyin. Kalori değerleri yaklaşıktır.</p>
- </div>
-</main>
 
 <section class="ilet" id="iletisim" aria-labelledby="ilb"><div class="ic">
  <h2 id="ilb">Pazartesiden cumartesiye 09.00–20.00 arası açığız</h2>
@@ -71,7 +71,10 @@
 </div></section>
 <footer><i class="bayrak" aria-hidden="true"></i><div class="ic"><img src="gorsel/logo.webp" width="409" height="166" loading="lazy" alt="Casa Gusto Ristorante Italiano"><p>Buon appetito.</p><p class="kuc" id="fnot"></p></div></footer>
 
-<dialog id="rehber" aria-labelledby="rb"><form method="dialog"><button aria-label="Kapat"><svg data-s="x"></svg></button></form><h2 id="rb">Alerjen rehberi</h2><p>Menüde takip ettiğimiz alerjenler:</p><ul id="kis"></ul><p>Mutfakta çapraz temas ihtimali vardır. Emin olmak için ekibimize sorun.</p></dialog>
+<button type="button" id="cubuk" hidden><span id="cubYazi"></span><b>Masam</b></button>
+<dialog id="urun" class="yap" aria-labelledby="urAd"><form method="dialog"><button aria-label="Kapat"><svg data-s="x"></svg></button></form><div id="urIc"></div></dialog>
+<dialog id="alerjen" class="yap" aria-labelledby="alB"><form method="dialog"><button aria-label="Kapat"><svg data-s="x"></svg></button></form><h2 id="alB">Neye alerjiniz var?</h2><p>İşaretlediğinizi içeren ürünler menüde soluk görünür ve üzerinde yazar.</p><div class="cip" id="alcip"></div><p class="kuc">Bilgisi eksik ürünlerde “Ekibimize sorun” yazar. Mutfakta çapraz temas ihtimali vardır.</p><form method="dialog"><button class="dolu kir" id="alTamam">Menüye dön</button></form></dialog>
+<dialog id="masa" class="yap fis" aria-labelledby="msB"><form method="dialog"><button aria-label="Kapat"><svg data-s="x"></svg></button></form><h2 id="msB">Masanız</h2><p>Garsona bu ekranı gösterebilirsiniz. Buradan sipariş verilmez.</p><ul id="msL"></ul><div id="msT"></div></dialog>
 <script type="application/ld+json" id="ld">{"@context":"https://schema.org","@type":"Restaurant","name":"Casa Gusto Balçova","url":"https://www.casagusto.tr/","image":"https://serincodess.github.io/casa-gusto-sunum/gorsel/bowl.jpg","hasMenu":"https://www.casagusto.tr/#menu","servesCuisine":"İtalyan","telephone":"+905533375676","address":{"@type":"PostalAddress","streetAddress":"Fevzi Çakmak Mah. Bora Sokak No:19","addressLocality":"Balçova","addressRegion":"İzmir","addressCountry":"TR"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"20:00"},"sameAs":["https://www.instagram.com/casagustobalcova/"]}</script>
-<script src="simge.js"></script><script src="menu.js"></script><script src="site.js"></script><script type="module" src="sahne.js"></script>
+<script src="simge.js?v=4"></script><script src="menu.js?v=4"></script><script src="site.js?v=4"></script><script type="module" src="sahne.js?v=4"></script>
 </body></html>

@@ -161,7 +161,9 @@ export async function pizzaKur(kanvas,{hafif=false,hareketsiz=false}={}){HAFIF=h
  /* malzemeler */
  const depo={},canli=new Set();let sahne=[];
  function katman(ad){if(depo[ad])return depo[ad];const k=KUR[ad](),n=k.n,q=new T.InstancedMesh(k.g,k.m,n);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.visible=false;const r=zar(ad.length*97+n);for(let i=0;i<n;i++)q.setColorAt(i,C(k.r[i%k.r.length]).offsetHSL(0,0,(r()-.5)*.05));piz.add(q);return depo[ad]={ad,k,q,p:[]}}
- function yerles(liste){ // çakışmayan, kesim çizgisine binmeyen serpme
+ const yerler=new Map();
+ function yerles(liste){ // çakışmayan, kesim çizgisine binmeyen serpme; bir kez hesaplanır, sonra saklanır
+  const an=liste.join();if(yerler.has(an)){const y=yerler.get(an);liste.forEach((a,i)=>{katman(a).p=y[i]});return}
   const r=zar(liste.join().length*131+5),dolu=[];liste.forEach(ad=>{const K=katman(ad),k=K.k;K.p=[];for(let i=0;i<k.n;i++){let en=null,enk=-1;for(let d=0;d<26;d++){const a=r()*PI2,ro=Math.sqrt(r())*(IC-.12-Math.min(.32,k.ara*.3)),x=Math.cos(a)*ro,z=Math.sin(a)*ro;
      let fa=Math.atan2(Math.sin(a-DA),Math.cos(a-DA));const kes=Math.min(...[-DILIM/2,DILIM/2].map(b=>Math.abs(Math.cos(fa-b)<0?ro:Math.sin(fa-b)*ro)));let u=Math.min(9,kes/(k.ara*.42)*k.ara);if(kes<k.ara*.3)u=.001;
      for(const o of dolu){const m=Math.hypot(o[0]-x,o[1]-z);u=Math.min(u,m/(o[3]===ad?1:o[2]*.5+k.ara*.5<.5?.5:.72)/(o[3]===ad?1:1))}
@@ -169,32 +171,44 @@ export async function pizzaKur(kanvas,{hafif=false,hareketsiz=false}={}){HAFIF=h
     const bas=sinir(dolu.filter(o=>Math.hypot(o[0]-en[0],o[1]-en[1])<(o[2]+k.ara)*.33).length,0,2);
     dolu.push([en[0],en[1],k.ara,ad]);const b=k.b[0]+(k.b[1]-k.b[0])*r();
     K.p.push({x:en[0],z:en[1],y:UST+k.y+bas*.05,s:b,d:en[2],q:new T.Quaternion().setFromEuler(new T.Euler((r()-.5)*2*k.yat,r()*PI2,(r()-.5)*2*k.yat,'YXZ')),e:new T.Vector3(r()-.5,r()-.5,r()-.5).normalize(),g:r(),h:5+r()*4,t:9+r()*8})}});
+   yerler.set(an,liste.map(a=>depo[a].p));
  }
+ const SIFIR=new T.Matrix4().makeScale(.0001,.0001,.0001);
  const m4=new T.Matrix4(),qa=new T.Quaternion(),pv=new T.Vector3(),sv=new T.Vector3();
- function katmanYaz(K,z,cik){ // z: saniye
-  let bitti=true;K.p.forEach((p,i)=>{let t=(z-p.g*(cik?.1:.34))/(cik?.3:.46),y=p.y,x=p.x,zz=p.z,s=p.s,don=0;
-   if(cik){t=sinir(t);if(t<1)bitti=false;const e=t*t,b=Math.hypot(x,zz)||1;x+=x/b*e*5.5;zz+=zz/b*e*5.5;y+=e*2.6+Math.sin(t*3)*.3;don=e*p.t*.5;s*=1-e}
-   else{if(t<1.55)bitti=false;if(t<=0)s=0;else if(t<1){y+=p.h*(1-t*t);don=(1-t)*p.t*.55;s*=Math.min(1,t*5)}else if(t<1.55){const u=(t-1)/.55;y+=Math.sin(u*Math.PI)*.16*(1-u);don=Math.sin(u*Math.PI*2)*.12*(1-u)}}
+ // her parçanın son duruşu saklanır (p.n); uçuş her zaman bulunduğu yerden başlar, havada takılan parça kalmaz
+ function katmanYaz(K,z,cik){
+  let bitti=true;K.p.forEach((p,i)=>{let t,x,y,zz,s,don;
+   if(cik){t=sinir((z-p.g*.07)/.26);if(t<1)bitti=false;const c=p.c,e=t*t,b=Math.hypot(c.x,c.z)||1;x=c.x+c.x/b*e*6;zz=c.z+c.z/b*e*6;y=c.y+e*2.4;don=c.d+e*p.t*.4;s=c.s*(1-e)}
+   else{t=(z-p.g*.3)/.44;x=p.x;y=p.y;zz=p.z;s=p.s;don=0;if(t<1.5)bitti=false;if(t<=0)s=0;else if(t<1){y+=p.h*(1-t*t);don=(1-t)*p.t*.55;s*=Math.min(1,t*5)}else if(t<1.5){const u=(t-1)/.5;y+=Math.sin(u*Math.PI)*.14*(1-u);don=Math.sin(u*Math.PI*2)*.12*(1-u)}}
+   const n=p.n||(p.n={});n.x=x;n.y=y;n.z=zz;n.s=s;n.d=don;
    qa.setFromAxisAngle(p.e,don).multiply(p.q);pv.set(x,y,zz);sv.setScalar(Math.max(s,.0001));m4.compose(pv,qa,sv);if(p.d)m4.premultiply(DM);K.q.setMatrixAt(i,m4)});
   K.q.instanceMatrix.needsUpdate=true;K.q.visible=!(cik&&bitti);return bitti}
+ const giden=new Map();
+ const ucur=()=>{for(const a in depo){const K=depo[a];if(!K.q.visible||!K.p.length||giden.has(K))continue;for(const p of K.p)p.c={...p.n};giden.set(K,0)}sahne=[]};
 
  /* duman */
  const dumanT=tuval(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),duman=[];
  if(!hareketsiz)for(let i=0;i<(hafif?4:9);i++){const s=new T.Sprite(new T.SpriteMaterial({map:dumanT,transparent:true,opacity:0,depthWrite:false}));s.userData={f:i/(hafif?4:9),x:(ham(i,3)-.5)*3.4,z:(ham(i,9)-.5)*3};sh.add(s);duman.push(s)}
 
  /* zaman çizelgesi */
- let ol=null,hedef={x:.5,y:.5,R:200,egim:40,dilim:0},s={...hedef},aci=DA-Math.PI*.4,on=false,ON=Math.PI*.4,hiz=0,tut=null,W=0,H=0,calis=false,son=0,kirli=true,bekle=null,bas=0;
+ let ol=null,hedef={x:.5,y:.5,R:200,egim:40,dilim:0},s={...hedef},aci=DA-Math.PI*.4,on=false,ON=Math.PI*.4,hiz=0,tut=null,W=0,H=0,calis=false,son=0,kirli=true,bas=0;
  const tamam=()=>{piz.scale.setScalar(1);piz.position.y=0;piz.rotation.y=0};
  function sec(icerik,ilk,bitmis){const {sos,ust}=oku(icerik),liste=[...ust,...(sos&&/mozzarella/i.test(icerik)&&ust.length<2?['mozzarella']:[])].sort((a,b)=>SIRA.indexOf(a)-SIRA.indexOf(b));
   const kap=ust.length<2&&sos?.3:sos?.80:1;
-  if(hareketsiz||bitmis){Object.values(depo).forEach(K=>K.q.visible=false);yerles(liste);U.uSos.value=sos?1:0;U.uPey.value=1;U.uKap.value=kap;sahne=liste;dilimYaz(s.dilim);liste.forEach(a=>katmanYaz(depo[a],99));tamam();kirli=true;cz.shadowMap.needsUpdate=true;if(hareketsiz)ciz(0);else setTimeout(()=>olay());return}
-  if(ol&&!ol.ilk&&ol.f<1){bekle=icerik;return}
-  ol={t:0,f:ilk?2:0,ilk,sos,kap,liste,eski:sahne,s0:U.uSos.value}}
- function adim(dt){if(!ol)return;ol.t+=dt;const t=ol.t;
-  if(ol.f===0){const b=ol.eski.map(a=>katmanYaz(depo[a],t,true)).every(Boolean);U.uPey.value=1-yum(0,.28,t);U.uSos.value=ol.sos?Math.max(ol.s0*(1-yum(.1,.34,t)),0):ol.s0*(1-yum(.1,.34,t));if(b&&t>.34){ol.f=1;if(bekle){const i=bekle;bekle=null;sahne=[];const x=oku(i);ol=null;sahne=[];return sec(i)}ol.f=3;ol.t=0;yerles(ol.liste);U.uKap.value=ol.kap}}
-  else if(ol.f===2){const k=sinir(t/.62),e=1-Math.pow(1-k,3);U.uSos.value=U.uPey.value=0;const o=.16+.84*e+Math.sin(k*Math.PI*2.4)*.07*(1-k);piz.scale.set(o,1+(1-e)*3.2,o);piz.position.y=Math.max(0,3.6*Math.sin((1-k)*Math.PI*.5)*(1-k*k));piz.rotation.y=(1-e)*9;if(k>=1){tamam();ol.f=3;ol.t=0;yerles(ol.liste);U.uKap.value=ol.kap;go.needsUpdate=true}}
-  else if(ol.f===3){const h=ol.sos?1:0;U.uSos.value=h*yum(0,.38,t);const p0=h?.16:0;U.uPey.value=yum(p0,p0+.4,t);const z=t-p0-.06;let b=z>0;if(b)ol.liste.forEach((a,i)=>{if(!katmanYaz(depo[a],z-i*.08))b=false});if(b){sahne=ol.liste;const bitti=ol.bitti;ol=null;olay()}}
+  if(hareketsiz||bitmis){ol=null;giden.clear();Object.values(depo).forEach(K=>K.q.visible=false);yerles(liste);U.uSos.value=sos?1:0;U.uPey.value=1;U.uKap.value=kap;sahne=liste;dilimYaz(s.dilim);liste.forEach(a=>katmanYaz(depo[a],99));tamam();kirli=true;cz.shadowMap.needsUpdate=true;if(hareketsiz)ciz(0);else setTimeout(()=>olay());return}
+  const yeni={sos,kap,liste};
+  if(ol&&(ol.f===2||ol.f===0)){Object.assign(ol,yeni,{bekle:false});return}   // sürerken yeni seçim: hedef değişir, sıra birikmez
+  if(ilk){ol={t:0,f:2,...yeni};return}
+  ucur();ol={t:0,f:0,s0:U.uSos.value,p0:U.uPey.value,...yeni}}
+ function cevir(v){if(ol&&ol.f===2)return;ucur();if(ol&&ol.f===0)ol.bekle=true;else ol={t:0,f:0,s0:U.uSos.value,p0:U.uPey.value,bekle:true};hiz=v}
+ function adim(dt){
+  for(const [K,z] of giden){const t=z+dt;if(katmanYaz(K,t,true))giden.delete(K);else giden.set(K,t)}
+  if(!ol)return;ol.t+=dt;const t=ol.t;
+  if(ol.f===0){const e=1-yum(0,.26,t);U.uPey.value=ol.p0*e;U.uSos.value=ol.s0*e;if(t>.27&&!giden.size&&!ol.bekle)dus()}
+  else if(ol.f===2){const k=sinir(t/.62),e=1-Math.pow(1-k,3);U.uSos.value=U.uPey.value=0;const o=.16+.84*e+Math.sin(k*Math.PI*2.4)*.07*(1-k);piz.scale.set(o,1+(1-e)*3.2,o);piz.position.y=Math.max(0,3.6*Math.sin((1-k)*Math.PI*.5)*(1-k*k));piz.rotation.y=(1-e)*9;if(k>=1){tamam();dus()}}
+  else{const h=ol.sos?1:0;U.uSos.value=h*yum(0,.34,t);const p0=h?.14:0;U.uPey.value=yum(p0,p0+.36,t);const z=t-p0-.05;let b=z>0;if(b)ol.liste.forEach((a,i)=>{if(!katmanYaz(depo[a],z-i*.07))b=false});if(b){sahne=ol.liste;ol=null;olay()}}
  }
+ const dus=()=>{ol.f=3;ol.t=0;yerles(ol.liste);U.uKap.value=ol.kap};
  let olay=()=>{};
  function kamera(){const f=Math.tan(kam.fov*Math.PI/360),d=3.72*(H/2)/(s.R*f),e=s.egim*Math.PI/180;kam.position.set(0,Math.sin(e)*d,Math.cos(e)*d);kam.lookAt(0,0,0);kam.setViewOffset(W,H,W/2-s.x*W,H/2-s.y*H,W,H);kam.near=d*.3;kam.far=d*3;kam.updateProjectionMatrix()}
  let eskiD=-1,golge=0,hareketli=true,sakin=0,tek=false,ort=.0166;
@@ -206,12 +220,12 @@ export async function pizzaKur(kanvas,{hafif=false,hareketsiz=false}={}){HAFIF=h
   if(Math.abs(s.dilim-eskiD)>.0008){eskiD=s.dilim;dilimYaz(s.dilim);if(!ol)sahne.forEach(a=>katmanYaz(depo[a],99))}else if(ol)dilimYaz(s.dilim);
   kok.rotation.y=aci;hm.userData.don?.value.set(Math.cos(aci),-Math.sin(aci));
   bas+=dt;for(const d of duman){const u=(bas*.13+d.userData.f)%1,g=sahne.length?1:0;d.position.set(d.userData.x+Math.sin(u*5+d.userData.f*9)*.35,.5+u*3.4,d.userData.z);d.scale.setScalar(1.1+u*2.6);d.material.opacity=Math.sin(u*Math.PI)*.055*g}
-  kamera();if(ol||tut||Math.abs(hiz)>.5||fark>.004||(++golge%3)===0)cz.shadowMap.needsUpdate=true;hareketli=!!(ol||tut||Math.abs(hiz)>.35||fark>.004);if(hareketli)sakin=0;else sakin+=dt;cz.render(sh,kam)}
+  kamera();if((++golge%(hafif?(ol||giden.size?2:4):1))===0||(tut&&!hafif))cz.shadowMap.needsUpdate=true;hareketli=!!(ol||giden.size||tut||Math.abs(hiz)>.35||fark>.004);if(hareketli)sakin=0;else sakin+=dt;cz.render(sh,kam)}
  function dongu(z){if(!calis)return;requestAnimationFrame(dongu);if(hafif&&sakin>2.5&&(tek=!tek))return;const ham=Math.min(.05,(z-son)/1000||.016);son=z;ort+=(ham-ort)*.25;const dt=ham>.034?Math.min(ham,.034):ort;ciz(dt);olc(ham)}
  // akıcılık: yavaş cihazda çözünürlüğü kademeli düşür
  const tavan=Math.min(devicePixelRatio||1,1.75);let oran=tavan,dene=0,onceOrt=0;try{const v=+localStorage.getItem('cg-oran');if(v>=1)oran=Math.min(tavan,v)}catch{}
  let sy=0,tp=0;
- function olc(dt){if(sakin>2.4||ol||tut){sy=tp=0;return}   // animasyon sırasında çözünürlük değişmez, sıçrama olmaz
+ function olc(dt){if(sakin>2.4||ol||giden.size||tut){sy=tp=0;return}   // animasyon sırasında çözünürlük değişmez, sıçrama olmaz
   sy++;tp+=dt;if(sy<24)return;const o=tp/sy;sy=tp=0;
   if(dene===1){dene=2;if(o>onceOrt*.9){oran=tavan;boyut(W,H);return}try{localStorage.setItem('cg-oran',oran)}catch{}}  // işe yaramadıysa (ör. pil tasarrufu 30 kareye kilitler) geri al
   else if(dene===0&&o>.0205&&oran>1){onceOrt=o;dene=1;oran=Math.max(1,oran*(o>.034?.62:.78));boyut(W,H)}}
@@ -222,6 +236,6 @@ export async function pizzaKur(kanvas,{hafif=false,hareketsiz=false}={}){HAFIF=h
  for(const o of['pointerup','pointercancel'])kanvas.addEventListener(o,()=>{tut=null;hiz=sinir(hiz,-7,7)});
  /* önce gölgelendiricileri derle ki ilk karede takılmasın; kalan malzemeleri boşta hazırla */
  async function hazirla(icerik){const l=oku(icerik);for(const a of[...l.ust,...(l.sos?['mozzarella']:[])]){katman(a);await nefes()}try{await cz.compileAsync(sh,kam)}catch{}}
- async function isit(){for(const a in KUR){if(depo[a])continue;const K=katman(a);if(K.k.m.map)cz.initTexture(K.k.m.map);await new Promise(r=>self.requestIdleCallback?requestIdleCallback(r,{timeout:400}):setTimeout(r,60))}try{await cz.compileAsync(sh,kam)}catch{}}
- return{sec,hazirla,isit,boyut,hedef:(o,an)=>{Object.assign(hedef,o);if(an)Object.assign(s,hedef);if(hareketsiz)ciz(0)},basla(){if(calis||hareketsiz)return;calis=true;son=performance.now();requestAnimationFrame(dongu)},dur(){calis=false},ittir(v){hiz=v},one(v,a){on=v;if(a!=null)ON=a;if(hareketsiz&&v)aci=DA-ON},hazir(f){olay=f},adimla(dt){ciz(dt)},aciYaz(a){aci=a}}
+ async function isit(){for(const a in KUR){if(depo[a])continue;const K=katman(a);if(K.k.m.map)cz.initTexture(K.k.m.map);if(!K.q.visible){for(let i=0;i<K.k.n;i++)K.q.setMatrixAt(i,SIFIR);K.q.instanceMatrix.needsUpdate=true;K.q.visible=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!K.p.length)K.q.visible=false}))}await new Promise(r=>self.requestIdleCallback?requestIdleCallback(r,{timeout:400}):setTimeout(r,60))}try{await cz.compileAsync(sh,kam)}catch{}}
+ return{sec,hazirla,isit,boyut,hedef:(o,an)=>{Object.assign(hedef,o);if(an)Object.assign(s,hedef);if(hareketsiz)ciz(0)},basla(){if(calis||hareketsiz)return;calis=true;son=performance.now();requestAnimationFrame(dongu)},dur(){calis=false},ittir(v){hiz=v},cevir,one(v,a){on=v;if(a!=null)ON=a;if(hareketsiz&&v)aci=DA-ON},hazir(f){olay=f},adimla(dt){ciz(dt)},aciYaz(a){aci=a}}
 }
