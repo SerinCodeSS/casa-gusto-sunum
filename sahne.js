@@ -54,7 +54,7 @@ addEventListener('scroll',()=>{if(!bek){bek=true;requestAnimationFrame(kay)}},{p
 /* hazır görseller: 3D gecikirse, açılamazsa, veri tasarrufu ya da azaltılmış hareket açıksa */
 let yedekte=false,yA,yB,yAd='';
 const slug=a=>a.toLocaleLowerCase('tr').replace(/[çğıöşü]/g,c=>'cgiosu'['çğıöşü'.indexOf(c)]).replace(/[^a-z0-9]+/g,'-');
-function yedekAc(){if(yedekte)return;yedekte=true;yA=new Image();yB=new Image();yA.alt='Bir dilimi çekilen margherita pizza';yA.src='gorsel/pizza.webp';yB.style.opacity=0;yB.onerror=()=>yB.style.visibility='hidden';$('yedek').append(yA,yB);$('yedek').hidden=false;yer()}
+function yedekAc(){if(yedekte)return;yedekte=true;yA=new Image();yB=new Image();yA.alt='Bir dilimi çekilen margherita pizza';yA.src='gorsel/pizza.webp';yB.alt='';yB.style.opacity=0;yB.onerror=()=>yB.style.visibility='hidden';$('yedek').append(yA,yB);$('yedek').hidden=false;yer()}
 function yedekYer(A,B){const k=(e,o,r,w,h)=>{const m=o.R/r;Object.assign(e.style,{width:w*m+'px',left:o.x*W-w*m/2+'px',top:o.y*H-h*m/2+'px'})};k(yA,A,520,1200,900);k(yB,B,430,900,900);
  if(g>.02&&yAd!==P[sec][0]){yAd=P[sec][0];yB.style.visibility='';yB.src=`gorsel/pizza-${slug(yAd)}.webp`;yB.alt=yAd}yA.style.opacity=g>.45?0:1;yB.style.opacity=g>.45?1:0}
 
@@ -66,7 +66,7 @@ async function ucBoyut(){
  const gecikti=setTimeout(yedekAc,2600);
  try{
   // iki dosya aynı anda iner
-  const [{pizzaKur}]=await Promise.all([import('./pizza3d.js?v=5'),import('./kutuphane/three.parca.js')]);
+  const [{pizzaKur}]=await Promise.all([import('./pizza3d.js?v=6'),import('./kutuphane/three.parca.js?v=6')]);
   const k=await pizzaKur(kanvas,{hafif:Math.min(innerWidth,innerHeight)<700||matchMedia('(pointer:coarse)').matches});
   k.boyut(W,TH);await k.hazirla(P[sec][2]);clearTimeout(gecikti);p3=k;yer();
   k.hazir(()=>{const ilk=!hazir;hazir=true;yer();if(ilk){if(yedekte){yedekte=false;$('yedek').hidden=true}k.isit(P.map(u=>u[2]))}});

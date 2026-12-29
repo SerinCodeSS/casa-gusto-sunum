@@ -1,7 +1,7 @@
 /* CASA GUSTO 3D PİZZA
    Malzemeler menu.js'deki içerik satırından okunur: menüde içerik değişirse pizzanın üstü de değişir.
    Tanıdığı malzemeler aşağıdaki TANI listesindedir. */
-import * as T from './kutuphane/three.parca.js';
+import * as T from './kutuphane/three.parca.js?v=6';
 
 const R=3, IC=2.42, UST=.15;
 const DILIM=Math.PI/4, DA=Math.PI*.29;               // dilim genişliği ve ortası
@@ -39,7 +39,7 @@ function hamurMat(){
   s.vertexShader='attribute float kesit;varying vec3 vP;varying float vK;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vK=kesit;');
   s.fragmentShader=`varying vec3 vP;varying float vK;uniform sampler2D uD;uniform float uSos,uPey,uKap;uniform vec3 uSR;
 vec3 katman(vec2 p,out vec4 n){n=texture2D(uD,p/6.8+.5);float r=length(p);
- float so=smoothstep(.0,.08,uSos*2.46-r-(n.g-.5)*.42-(1.-uSos)*.2)*step(.001,uSos);
+ float so=smoothstep(.0,.08,uSos*2.40-r-(n.g-.5)*.42-(1.-uSos)*.2)*step(.001,uSos);
  float kn=n.r*.62+n.g*.38;float es=mix(.95,mix(.62,.18,uKap),uPey);
  float pe=smoothstep(es,es+.07,kn)*smoothstep(2.40,2.28,r+(n.g-.5)*.42);
  float h=(n.a-.5)*.018*(1.-pe)+so*(.02+(n.a-.5)*.03)+pe*(.07+(n.g-.5)*.12+(n.b-.5)*.10);
@@ -57,7 +57,7 @@ pey=mix(pey,vec3(.80,.47,.13),smoothstep(.52,.70,n.b)*.75);
 pey=mix(pey,vec3(.42,.17,.05),smoothstep(.70,.80,n.b*.75+n.g*.35)*.8);
 pey=mix(pey,uSR*1.1,(1.-smoothstep(.35,.9,k.y))*.35*k.x);
 diffuseColor.rgb=mix(mix(ham,sos,k.x),pey,k.y);
-if(vK>.5){float ic=vK-1.;vec3 kr=mix(vec3(.95,.86,.68),vec3(.78,.52,.24),smoothstep(.86,1.,ic));kr*=.86+n.a*.25;diffuseColor.rgb=mix(diffuseColor.rgb,kr,smoothstep(.0,.16+.1*k.y,ic));}`)
+if(vK>.5){float ic=vK-1.;vec3 kr=mix(vec3(1.,.88,.66),vec3(.80,.50,.20),smoothstep(.86,1.,ic));kr*=.86+n.a*.25;diffuseColor.rgb=mix(diffuseColor.rgb,kr,smoothstep(.0,.16+.1*k.y,ic));}`)
  .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(mix(.86,.34,k.x),.22+n.a*.18,k.y);if(vK>.5)roughnessFactor=.8;`)
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(vK<.5){vec4 q;const float e=.022;float hx=katman(vP.xz+vec2(e,0.),q).z-k.z,hy=katman(vP.xz+vec2(0.,e),q).z-k.z;
@@ -74,9 +74,14 @@ const topak=(sx,sy,sz,ofs,guc,sik=1.6,det=HAFIF?2:3)=>{const g=new T.Icosahedron
  // yumuşak normal için köşeleri birleştir
  const h=new Map(),yeni=[],ix=[];for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(q=>q.toFixed(4)).join();if(!h.has(k)){h.set(k,yeni.length/3);yeni.push(P.getX(i),P.getY(i),P.getZ(i))}ix.push(h.get(k))}
  const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(yeni,3));o.setIndex(ix);o.computeVertexNormals();return o};
-const yaprak=(en,boy,lob)=>izgara(lob?(HAFIF?24:40):(HAFIF?10:16),HAFIF?4:8,(t,s)=>{const x=(s-.5)*2;let w=lob?(t<.34?.10:(.34+.62*Math.pow(Math.abs(Math.sin((t-.34)*Math.PI*3.1)),.7))*Math.sin(Math.PI*Math.pow(t,1.9)*.93+.12)):Math.pow(Math.sin(Math.PI*Math.pow(t,.72)),.75);
-  if(t>.995)w=0;const X=x*w*en,Z=(t-.5)*boy,Y=(Math.abs(x)*w*.34*en-Math.pow(t-.5,2)*.42*boy)+.03*Math.sin(t*19+x*2)*Math.abs(x);
+const yaprak=(en,boy,lob)=>izgara(lob?(HAFIF?26:40):(HAFIF?16:22),HAFIF?6:8,(t0,s)=>{const t=.5-.5*Math.cos(Math.PI*t0),x=(s-.5)*2;let w=lob?(t<.34?.10:(.34+.62*Math.pow(Math.abs(Math.sin((t-.34)*Math.PI*3.1)),.7))*Math.sin(Math.PI*Math.pow(t,1.9)*.93+.12)):Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(t,.78))),.62)*(1-.18*t);
+  if(t0>.999)w=0;const X=x*w*en,Z=(t-.5)*boy,Y=(Math.abs(x)*w*.34*en-Math.pow(t-.5,2)*.42*boy)+.03*Math.sin(t*19+x*2)*Math.abs(x);
   const d=Math.abs(x)<.16?1.75:(.82+.25*Math.abs(Math.sin((t*7-Math.abs(x)*1.4)*Math.PI)));return[X,Y+.1,Z,[d,d,d*.95]]});
+// ince lifleri tek parçada topla
+function tiftik(){const r=zar(77),P=[],Cc=[],I=[];for(let k=0;k<9;k++){const en=.026+r()*.03,boy=.34+r()*.34,ox=(r()-.5)*.24,oz=(r()-.5)*.24,y=.03+r()*.09,ac=(r()-.5)*.9,eg=(r()-.5)*1.1,ton=.62+r()*.62,
+  g=izgara(HAFIF?9:14,6,(t,q)=>{const b=q*PI2,u=t-.5,w=en*Math.pow(Math.max(0,Math.sin(Math.PI*(t*.9+.05))),.4)*(1+.25*Math.sin(t*13+k)),x=u*boy,z=u*u*eg*.5+Math.cos(b)*w,c=ton*(.85+.3*gur(t*9+k*7,q*3));return[ox+x*Math.cos(ac)-z*Math.sin(ac),y+Math.sin(b)*w*.8+.05*Math.sin(t*5+k),oz+x*Math.sin(ac)+z*Math.cos(ac),[c,c*.97,c*.94]]}),n=P.length/3;
+  P.push(...g.attributes.position.array);Cc.push(...g.attributes.color.array);for(const q of g.index.array)I.push(q+n)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(Cc,3));g.setIndex(I);g.computeVertexNormals();return g}
 const disk=(r,h,kubbe)=>{const p=[[0,h*.55],[r*.5,h*.55+kubbe*.2],[r*.82,h*.7+kubbe*.75],[r*.96,h+kubbe],[r,h*.8+kubbe],[r*1.0,h*.2+kubbe*.6],[r*.9,0]].map(a=>new T.Vector2(...a));const g=new T.LatheGeometry(p,30),P=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<P.count;i++)uv.setXY(i,.5+P.getX(i)/r*.49,.5+P.getZ(i)/r*.49);return g};
 const benek=(z,lk,n,rmax,kenar)=>tuval(192,192,(c,w)=>{const r=zar(z.length*31+n);c.fillStyle=z;c.fillRect(0,0,w,w);for(let i=0;i<n;i++){c.fillStyle=lk[i%lk.length];c.globalAlpha=.35+r()*.6;c.beginPath();c.ellipse(r()*w,r()*w,.6+r()*rmax,.6+r()*rmax*.7,r()*3,0,7);c.fill()}
  c.globalAlpha=1;const g=c.createRadialGradient(w/2,w/2,w*.36,w/2,w/2,w*.5);g.addColorStop(0,'transparent');g.addColorStop(1,kenar);c.fillStyle=g;c.fillRect(0,0,w,w)});
@@ -88,7 +93,7 @@ function mantarGeo(){const s=new T.Shape();s.moveTo(-.09,-.34);s.bezierCurveTo(-
 const egri=(r,kal,ac,ren)=>new T.TorusGeometry(r,kal,HAFIF?5:7,HAFIF?16:26,ac).rotateX(Math.PI/2).translate(-r*(ac>5?0:.5),kal*.7,-r*(ac>5?0:.4));
 let HAFIF=false;   // telefonda ikinci parlaklık katmanı çizilmez, yüzey biraz daha parlak yapılarak aynı etki verilir
 // mat malzemeler telefonda yansıma hesabı olmadan çizilir; ortam ışığı sabit eklenir
-const mat=o=>{const{roughness:_,clearcoat:_c,clearcoatRoughness:_r,...k}=o,m=new T.MeshLambertMaterial({side:T.DoubleSide,...k});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>','#include <lights_fragment_begin>\nirradiance+=vec3(1.28,1.12,.95)*(.72+.28*normalize((vec4(normal,0.)*viewMatrix).xyz).y);')};return m};
+const mat=o=>{const{roughness:_,clearcoat:_c,clearcoatRoughness:_r,...k}=o,m=new T.MeshLambertMaterial({side:T.DoubleSide,...k});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>','#include <lights_fragment_begin>\nirradiance+=vec3(.78,.60,.44)*(.72+.28*normalize((vec4(normal,0.)*viewMatrix).xyz).y);')};return m};
 const M=o=>{if(HAFIF&&(o.roughness>=.5))return mat(o);const{clearcoat:c=0,clearcoatRoughness:_,...k}=o,b={side:T.DoubleSide,roughness:.5,...k};return HAFIF?new T.MeshStandardMaterial({...b,roughness:Math.max(.12,b.roughness-c*.16)}):new T.MeshPhysicalMaterial({...o,...b,clearcoat:c})};
 
 /* her malzeme: geometri, yüzey, adet, boy aralığı, renkler, ara (çakışma), yatıklık */
@@ -96,7 +101,7 @@ const KUR={
  feslegen:()=>({g:yaprak(.34,.86),m:M({vertexColors:true,roughness:.38,clearcoat:.35,clearcoatRoughness:.4}),n:9,b:[.85,1.25],r:['#2f7a1f','#3f8f27','#256b1c'],ara:.75,yat:.22,y:.02}),
  roka:()=>({g:yaprak(.24,1.2,true),m:M({vertexColors:true,roughness:.5}),n:26,b:[.7,1.1],r:['#3f8a26','#2f7320','#55a034'],ara:.3,yat:.5,y:.10}),
  burrata:()=>({g:topak(.5,.36,.48,3,.34),m:M({color:'#fffaf0',roughness:.22,clearcoat:.7,clearcoatRoughness:.25}),n:5,b:[.85,1.15],r:['#fffaf0','#fff6e6'],ara:1.35,yat:.08,y:.08}),
- mozzarella:()=>({g:topak(.44,.075,.38,8,.8,1.6),m:M({roughness:.24,clearcoat:.6,clearcoatRoughness:.3}),n:11,b:[.55,1.15],r:['#fff8e8','#fdf0d6'],ara:1,yat:.05,y:.03}),
+ mozzarella:()=>({g:topak(.44,.085,.38,8,.55,1.3,3),m:M({roughness:.24,clearcoat:.6,clearcoatRoughness:.3}),n:11,b:[.55,1.15],r:['#fff8e8','#fdf0d6'],ara:1,yat:.03,y:.005}),
  ricotta:()=>({g:topak(.24,.17,.23,14,.75,2.4),m:M({roughness:.6}),n:10,b:[.8,1.2],r:['#fffaf2','#fbf1e0'],ara:.7,yat:.2,y:.05}),
  gorgonzola:()=>{const g=topak(.18,.14,.17,23,.9,2.6),P=g.attributes.position,c=[];for(let i=0;i<P.count;i++){const q=fbm(P.getX(i)*16+9,P.getZ(i)*16+P.getY(i)*14,2)>.56?[.30,.42,.46]:[1,.95,.82];c.push(...q)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return{g,m:M({vertexColors:true,roughness:.5}),n:17,b:[.75,1.3],r:['#ffffff'],ara:.55,yat:.4,y:.05}},
  parmesan:()=>({g:izgara(12,5,(t,s)=>{const w=(.13+.09*Math.sin(t*7)+.05*Math.sin(t*17+2))*Math.pow(Math.sin(Math.PI*sinir(t*.96+.02)),.35);return[(s-.5)*w*1.5+Math.sin(t*4)*.05,.04+Math.pow(t-.45,2)*.35+Math.sin(s*3)*.02,(t-.5)*.5]}),m:M({roughness:.6}),n:20,b:[.6,1.15],r:['#fbeabb','#f6dfa2','#fdf2d2'],ara:.4,yat:.4,y:.07}),
@@ -111,8 +116,9 @@ const KUR={
  biber:()=>({g:egri(.42,.055,2.2),m:M({roughness:.25,clearcoat:.7}),n:13,b:[.75,1.15],r:['#c8200f','#d8341b'],ara:.6,yat:.3,y:.08}),
  sogan:()=>({g:egri(.33,.032,4.2),m:M({roughness:.3,clearcoat:.4}),n:10,b:[.7,1.2],r:['#8d2f66','#b66a98','#7a2458'],ara:.7,yat:.25,y:.1}),
  pesto:()=>({g:topak(.2,.022,.16,52,1.2,1.5),m:M({roughness:.25,clearcoat:.5}),n:15,b:[.6,1.3],r:['#3f6a16','#56801f'],ara:.6,yat:.1,y:.05}),
- kaburga:()=>({g:topak(.33,.13,.19,61,1.0,3.3),m:M({roughness:.4,clearcoat:.3,clearcoatRoughness:.4}),n:21,b:[.7,1.25],r:['#6d2a18','#83402a','#54190f'],ara:.58,yat:.35,y:.07}),
- domates:()=>({g:topak(.2,.075,.13,71,1.2,2.8),m:M({roughness:.3,clearcoat:.5}),n:12,b:[.8,1.25],r:['#a81a0c','#8c1308','#bd2c14'],ara:.7,yat:.3,y:.08})
+ // tiftiklenmiş et: boyuna lifli, ucu dağılan şeritler
+ kaburga:()=>({g:tiftik(),m:M({vertexColors:true,roughness:.42,clearcoat:.15}),n:21,b:[1.05,1.5],r:['#a05c3e','#b56f4a','#8a4a30','#c07c54'],ara:.62,yat:.12,y:.02}),
+ domates:()=>({g:topak(.23,.06,.13,71,.7,2.2,3),m:M({roughness:.3,clearcoat:.5}),n:12,b:[.8,1.25],r:['#a3200f','#8a170b','#b8331a'],ara:.7,yat:.3,y:.08})
 };
 const TANI=[[/sos/i,'SOS'],[/kuru domates/i,'domates'],[/fesleğen/i,'feslegen'],[/roka/i,'roka'],[/burrata/i,'burrata'],[/ricotta/i,'ricotta'],[/gorgonzola/i,'gorgonzola'],[/parmesan/i,'parmesan'],[/fıstığı/i,'fistik'],[/hindi/i,'hindi'],[/mantar/i,'mantar'],[/trüf/i,'truf'],[/pepperoni/i,'pepperoni'],[/sucuk/i,'sucuk'],[/kabak/i,'kabak'],[/patlıcan/i,'patlican'],[/biber/i,'biber'],[/soğan/i,'sogan'],[/pesto/i,'pesto'],[/kaburga/i,'kaburga']];
 const oku=ic=>{const l=TANI.filter(([k])=>k.test(ic)).map(x=>x[1]);return{sos:l.includes('SOS'),ust:l.filter(x=>x!=='SOS')}};
@@ -128,8 +134,8 @@ export async function pizzaKur(kanvas,{hafif=false,hareketsiz=false}={}){HAFIF=h
  // stüdyo ışığı: birkaç parlak panelden ortam haritası
  {const e=new T.Scene();e.background=C('#2c2620');const pn=(x,y,z,w,h,c,s)=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:C(c).multiplyScalar(s),side:T.DoubleSide}));q.position.set(x,y,z);q.lookAt(0,0,0);e.add(q)};
   pn(-5,7,-4,7,3.5,'#fff1dc',9);pn(7,5,-3,2.5,5,'#ffe2bd',6);pn(0,9,3,6,2,'#ffffff',3);pn(-7,3,5,3,3,'#ffd9b0',2.2);pn(0,-6,0,14,14,'#5a3a20',.7);
-  const pm=new T.PMREMGenerator(cz);sh.environment=pm.fromScene(e,.03).texture;sh.environmentIntensity=.62;pm.dispose()}
- const gun=new T.DirectionalLight('#fff0dc',3.1);gun.position.set(-4.6,8.2,-3.6);gun.castShadow=true;const go=gun.shadow;go.mapSize.set(hafif?1024:2048,hafif?1024:2048);Object.assign(go.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:22});go.bias=-.0012;go.normalBias=.045;go.radius=5;sh.add(gun);
+  const pm=new T.PMREMGenerator(cz);sh.environment=pm.fromScene(e,.03).texture;sh.environmentIntensity=.5;pm.dispose()}
+ const gun=new T.DirectionalLight('#fff0dc',3.1);gun.position.set(-4.6,8.2,-3.6);gun.castShadow=true;const go=gun.shadow;go.mapSize.set(hafif?1024:2048,hafif?1024:2048);Object.assign(go.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:22});go.bias=-.0012;go.normalBias=.045;go.radius=5;sh.add(gun);sh.add(new T.HemisphereLight('#ffe6c4','#d98a4a',.85));
  const yan=new T.DirectionalLight('#ffc38a',.8);yan.position.set(6,3,4);if(!hafif)sh.add(yan);else gun.intensity=3.4;
 
  await nefes();U.uD.value=await doku(hafif?320:512);await nefes();
