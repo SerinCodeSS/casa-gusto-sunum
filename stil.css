@@ -17,7 +17,7 @@ svg[data-s]{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
 
 /* üst çubuk */
 .ust{position:fixed;inset:0 0 auto;z-index:20;color:#fff;transition:background .3s}.ust.dolgun{background:var(--koyu)}
-.ust>div{max-width:1400px;margin:auto;height:var(--ub);padding:var(--ust) var(--sag) 0 var(--sol);display:flex;align-items:center;gap:20px}.ust img{height:44px;width:auto}
+.ust>div{max-width:1720px;margin:auto;height:var(--ub);padding:var(--ust) var(--sag) 0 var(--sol);display:flex;align-items:center;gap:20px}.ust img{height:44px;width:auto}
 .ust nav{margin-left:auto;display:flex;gap:4px;font-weight:500}.ust nav a{padding:10px 12px}.ust nav a:not(.ana),.durum{display:none}.ust .ana{border-radius:99px;box-shadow:inset 0 0 0 1.5px #fff;padding-inline:20px!important}
 .durum{align-items:center;gap:8px;font-size:15px;white-space:nowrap;min-height:44px}.durum::before{content:"";width:9px;height:9px;border-radius:50%;background:#e2543f}.durum.acik::before{background:#4fcf74}
 .bayrak{display:block;height:4px;background:var(--bay)}.ust .bayrak{height:3px;animation:ser 1.1s var(--cik) .15s backwards}@keyframes ser{from{transform:scaleX(0)}}
@@ -27,7 +27,7 @@ svg[data-s]{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
 #pizza{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .5s}#pizza.hazir{opacity:1}#pizza:active{cursor:grabbing}
 #yedek img{position:absolute;max-width:none;height:auto;transition:opacity .4s}
 .dur{position:absolute;bottom:0;height:100vh;height:100svh;width:1px;scroll-margin-top:0}
-.acilis,.secici{position:absolute;inset:var(--ub) 0 0;pointer-events:none;max-width:1400px;margin:auto;padding-left:var(--sol);padding-right:var(--sag)}.acilis a,.secici button{pointer-events:auto}
+.acilis,.secici{position:absolute;inset:var(--ub) 0 0;pointer-events:none;max-width:1720px;margin:auto;padding-left:var(--sol);padding-right:var(--sag)}.acilis a,.secici button{pointer-events:auto}
 .acilis{padding-top:3.5svh;will-change:transform,opacity}
 h1{font:400 clamp(31px,min(12.2vw,9.5vh),112px)/1 var(--bod);letter-spacing:-.02em}h1 span{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.1em}h1 b{display:block;font-weight:400;animation:cik .95s var(--cik) .1s backwards}h1 span+span b{animation-delay:.22s}
 @keyframes cik{from{transform:translateY(112%)}}
